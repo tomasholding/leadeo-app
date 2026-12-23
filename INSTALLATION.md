@@ -19,7 +19,7 @@ cd ~/domains/espace.votredomaine.fr
 ```
 
 ```bash
-rm -rf public_html && git clone https://github.com/VOTRE-COMPTE/leadeo-app.git public_html
+rm -rf public_html && git clone https://github.com/tomasholding/leadeo-app.git public_html
 ```
 
 ```bash
