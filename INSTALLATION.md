@@ -15,15 +15,11 @@ Durée : environ 30 minutes la première fois. Tout se fait dans hPanel, puis da
 Connectez-vous avec la commande notée à l’étape 4, puis :
 
 ```bash
-cd ~/domains/espace.votredomaine.fr
+cd ~ && git clone https://github.com/tomasholding/leadeo-app.git
 ```
 
 ```bash
-rm -rf public_html && git clone https://github.com/tomasholding/leadeo-app.git public_html
-```
-
-```bash
-cd public_html && composer install --no-dev --optimize-autoloader
+cd leadeo-app && composer install --no-dev --optimize-autoloader
 ```
 
 ```bash
@@ -63,10 +59,20 @@ hPanel → Avancé → Tâches Cron → ajouter, toutes les minutes :
 cd ~/domains/espace.votredomaine.fr/public_html && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-## 4. Mettre à jour plus tard
+## 4. Mises à jour automatiques
+
+hPanel → Avancé → Tâches Cron → commande personnalisée, **toutes les 5 minutes** :
+
+```
+bash /home/u603695679/leadeo-app/scripts/deploy.sh >> /home/u603695679/leadeo-app/storage/logs/deploy.log 2>&1
+```
+
+Chaque nouvelle version poussée sur la branche `main` de GitHub est installée dans les 5 minutes (code, composants, base de données, caches). Le journal est dans `storage/logs/deploy.log`.
+
+Mise à jour à la main, si besoin :
 
 ```bash
-cd ~/domains/espace.votredomaine.fr/public_html && git pull && composer install --no-dev --optimize-autoloader && php artisan migrate --force && php artisan config:cache && php artisan route:cache && php artisan view:cache
+cd ~/leadeo-app && git pull && composer install --no-dev --optimize-autoloader && php artisan migrate --force && php artisan config:cache && php artisan route:cache && php artisan view:cache
 ```
 
 ## Sauvegardes
