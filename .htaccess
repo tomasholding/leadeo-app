@@ -1,0 +1,5 @@
+# Si le sous-domaine pointe sur ce dossier (et non sur /public), on renvoie tout vers /public.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
