@@ -57,6 +57,8 @@ Route::middleware('auth')->group(function () {
             Route::put('/{artisan}', 'update')->name('update');
             Route::post('/{artisan}/lancement', 'launch')->name('launch');
             Route::post('/{artisan}/acces', 'createAccess')->name('access');
+            Route::put('/{artisan}/acces/{user}', 'updateAccess')->name('access.update')->middleware('role:admin');
+            Route::post('/{artisan}/acces/{user}/mot-de-passe', 'resetAccess')->name('access.reset')->middleware('role:admin');
             Route::get('/{artisan}/document/{type}', 'document')->name('document');
         });
 

@@ -64,13 +64,30 @@
 
   <section class="card">
     <div class="card-head"><h2>Accès et formulaire</h2></div>
-    <p class="small"><b>Comptes de l’artisan :</b> {{ $artisan->users->pluck('email')->implode(', ') ?: 'aucun pour l’instant' }}</p>
+    @if (auth()->user()->isAdmin())
+      @foreach ($artisan->users as $acc)
+        <form method="POST" action="{{ route('leadeo.artisans.access.update', [$artisan, $acc]) }}" class="form-grid" style="margin-bottom:8px">
+          @csrf @method('PUT')
+          <label class="f">Nom<input class="input" name="name" value="{{ $acc->name }}" required></label>
+          <label class="f">E-mail de connexion<input class="input" type="email" name="email" value="{{ $acc->email }}" required></label>
+          <div class="full actions">
+            <label class="small"><input type="checkbox" name="active" value="1" @checked($acc->active)> Compte actif</label>
+            <button class="btn btn-sm" type="submit">Enregistrer</button>
+            <button class="btn btn-sm" type="submit" form="reset-{{ $acc->id }}">Nouveau mot de passe provisoire</button>
+          </div>
+        </form>
+        <form id="reset-{{ $acc->id }}" method="POST" action="{{ route('leadeo.artisans.access.reset', [$artisan, $acc]) }}" onsubmit="return confirm('Créer un nouveau mot de passe provisoire ? L’ancien ne marchera plus.')">@csrf</form>
+      @endforeach
+      @if ($artisan->users->isNotEmpty())<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">@endif
+    @else
+      <p class="small"><b>Comptes de l’artisan :</b> {{ $artisan->users->pluck('email')->implode(', ') ?: 'aucun pour l’instant' }}</p>
+    @endif
     @if (auth()->user()->isAdmin())
       <form method="POST" action="{{ route('leadeo.artisans.access', $artisan) }}" class="form-grid" style="margin-bottom:16px">
         @csrf
         <label class="f">Nom<input class="input" name="name" value="{{ $artisan->director_name }}" required></label>
         <label class="f">E-mail de connexion<input class="input" type="email" name="email" value="{{ $artisan->director_email }}" required></label>
-        <div class="full"><button class="btn btn-sm btn-dark" type="submit">Créer l’accès à son espace</button></div>
+        <div class="full"><button class="btn btn-sm btn-dark" type="submit">{{ $artisan->users->isEmpty() ? 'Créer l’accès à son espace' : 'Ajouter un autre accès' }}</button></div>
       </form>
     @endif
     <p class="small"><b>Formulaire du site :</b> les demandes arrivent dans « Demandes à vérifier » si le formulaire envoie vers :</p>

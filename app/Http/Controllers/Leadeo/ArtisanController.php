@@ -113,6 +113,35 @@ class ArtisanController extends Controller
         return back()->with('ok', "Accès créé pour {$data['email']}. Mot de passe provisoire : {$password} (à transmettre à l’artisan, il pourra le changer dans Mon compte).");
     }
 
+    /** Change l'e-mail de connexion d'un compte artisan, ou le désactive. */
+    public function updateAccess(Request $request, Artisan $artisan, User $user): RedirectResponse
+    {
+        $this->ensureArtisanUser($artisan, $user);
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:120', Rule::unique('users', 'email')->ignore($user->id)],
+            'active' => ['nullable', 'boolean'],
+        ]);
+        $user->update(['name' => $data['name'], 'email' => $data['email'], 'active' => $request->boolean('active')]);
+
+        return back()->with('ok', "Compte mis à jour : {$user->email}".($user->active ? '' : ' (désactivé)').'.');
+    }
+
+    /** Donne un nouveau mot de passe provisoire, affiché une seule fois. */
+    public function resetAccess(Artisan $artisan, User $user): RedirectResponse
+    {
+        $this->ensureArtisanUser($artisan, $user);
+        $password = Str::password(12, symbols: false);
+        $user->update(['password' => $password]);
+
+        return back()->with('ok', "Nouveau mot de passe provisoire pour {$user->email} : {$password} (à transmettre à l’artisan, il pourra le changer dans Mon compte).");
+    }
+
+    private function ensureArtisanUser(Artisan $artisan, User $user): void
+    {
+        abort_unless($user->role === 'artisan' && $user->artisan_id === $artisan->id, 404);
+    }
+
     public function document(Artisan $artisan, string $type)
     {
         $this->authorizeArtisan($artisan);

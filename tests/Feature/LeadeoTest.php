@@ -301,6 +301,25 @@ class LeadeoTest extends TestCase
         }
     }
 
+    public function test_changer_l_email_et_le_mot_de_passe_d_un_artisan(): void
+    {
+        $this->actingAs($this->admin)->put(route('leadeo.artisans.access.update', [$this->hc, $this->artisanUser]), [
+            'name' => 'Harun Koroglou', 'email' => 'harun@exemple.test', 'active' => 1,
+        ])->assertSessionHas('ok');
+        $this->assertSame('harun@exemple.test', $this->artisanUser->fresh()->email);
+
+        $this->actingAs($this->admin)->post(route('leadeo.artisans.access.reset', [$this->hc, $this->artisanUser]))->assertSessionHas('ok');
+        $this->post('/deconnexion');
+        $this->post('/connexion', ['email' => 'harun@exemple.test', 'password' => 'demo-leadeo'])->assertSessionHasErrors('email');
+
+        // Un commercial ne peut pas toucher aux accès, ni un compte d'un autre artisan.
+        $this->actingAs($this->commercial)->post(route('leadeo.artisans.access.reset', [$this->duval, $this->artisanUser]))->assertForbidden();
+        $this->actingAs($this->admin)->post(route('leadeo.artisans.access.reset', [$this->duval, $this->artisanUser]))->assertNotFound();
+        $this->actingAs($this->admin)->put(route('leadeo.artisans.access.update', [$this->hc, $this->artisanUser]), [
+            'name' => 'X', 'email' => 'admin@leadeo.test',
+        ])->assertSessionHasErrors('email');
+    }
+
     public function test_creation_d_un_artisan_et_de_son_acces(): void
     {
         $this->actingAs($this->admin)->post(route('leadeo.artisans.store'), [
