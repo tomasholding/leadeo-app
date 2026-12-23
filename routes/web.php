@@ -48,6 +48,18 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/prospects', [Leadeo\ProspectController::class, 'index'])->name('prospects');
 
+        Route::controller(Leadeo\TodoController::class)->prefix('todo')->name('todo.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::post('/terminees/effacer', 'clearDone')->name('clear');
+            Route::post('/listes', 'storeList')->name('lists.store');
+            Route::put('/listes/{list}', 'updateList')->name('lists.update');
+            Route::delete('/listes/{list}', 'destroyList')->name('lists.destroy');
+            Route::put('/{todo}', 'update')->name('update');
+            Route::post('/{todo}/cocher', 'toggle')->name('toggle');
+            Route::delete('/{todo}', 'destroy')->name('destroy');
+        });
+
         Route::controller(Leadeo\ArtisanController::class)->prefix('artisans')->name('artisans.')->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/nouveau', 'create')->name('create')->middleware('role:admin');

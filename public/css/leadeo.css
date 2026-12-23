@@ -206,3 +206,43 @@ textarea.input{min-height:90px;resize:vertical}
 .btn-close{border:0;background:var(--paper);width:36px;height:36px;border-radius:50%;font-size:22px;line-height:1;cursor:pointer;color:inherit}
 .btn-close:hover{background:var(--line)}
 @media (max-width:640px){.modal form{padding:20px}.modal .form-grid{grid-template-columns:1fr}}
+
+/* To-do list */
+.todo-wrap{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.todo-lists{flex:0 1 240px;position:sticky;top:96px;display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:20px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
+.todo-lists a{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;color:var(--text);text-decoration:none;font-weight:500}
+.todo-lists a span:last-child{font-size:13px;color:var(--muted)}
+.todo-lists a.on{background:var(--petrol);color:#fff;font-weight:600}
+.todo-lists a.on span:last-child{color:rgba(255,255,255,.75)}
+.todo-lists a:not(.on):hover{background:var(--paper)}
+.todo-newlist summary{list-style:none;display:flex;align-items:center;gap:8px;padding:10px 12px;color:var(--brick);font-weight:600;cursor:pointer}
+.todo-newlist summary::-webkit-details-marker{display:none}
+.todo-newlist form{display:flex;flex-direction:column;gap:8px;padding:4px 8px 8px}
+.todo-sheet{flex:999 1 520px;min-width:0;padding:28px 34px 24px;border-radius:24px;background:#fffdf8;border:1px solid rgba(229,200,113,.4);box-shadow:var(--shadow)}
+.todo-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.todo-title-form{flex:1;min-width:0}
+.todo-title{font-family:var(--serif);font-weight:600;font-size:30px;color:var(--brick);margin:0;border:0;background:transparent;width:100%;padding:0}
+input.todo-title:focus{outline:none;border-bottom:1px dashed var(--line-strong)}
+.todo-items{list-style:none;margin:0;padding:0}
+.todo-item{display:flex;align-items:center;gap:12px;padding:6px 2px;border-bottom:1px solid var(--line)}
+.todo-item form{margin:0}
+.todo-line{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
+.todo-check{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line-strong);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;color:#fff}
+.todo-check:hover{border-color:var(--brick)}
+.todo-check.checked{background:var(--brick);border-color:var(--brick)}
+.todo-check.dashed{border-style:dashed;cursor:default}
+.todo-text{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:16px;color:var(--text);padding:8px 0}
+.todo-text:focus{outline:none}
+.is-done .todo-text{color:#9aa3a7;text-decoration:line-through}
+.todo-tag{flex:none;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--cream);color:var(--muted)}
+.todo-date{flex:none;border:0;background:transparent;font:inherit;font-size:13px;color:var(--muted);opacity:.25;width:130px}
+.todo-date.set{opacity:1;font-weight:600;color:var(--text)}
+.todo-date.late{color:var(--brick)}
+.todo-item:hover .todo-date,.todo-date:focus{opacity:1}
+.todo-icon{border:0;background:transparent;color:var(--muted);cursor:pointer;padding:6px;border-radius:8px;display:flex}
+.todo-icon:hover{background:var(--cream);color:var(--brick)}
+.todo-del{opacity:0}
+.todo-item:hover .todo-del,.todo-del:focus{opacity:1}
+.todo-done{margin-top:18px}
+.todo-done summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted)}
+@media (hover:none){.todo-del{opacity:1}.todo-date{opacity:1}}

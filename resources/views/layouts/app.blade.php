@@ -14,6 +14,7 @@
       ['Demandes à vérifier', 'leadeo.demandes.index', 'inbox', $toVerify],
       ['Prospects', 'leadeo.prospects', 'target', null],
       ['Commissions', 'leadeo.commissions.index', 'euro', null],
+      ['To-do list', 'leadeo.todo.index', 'todo', $u->isStaff() ? \App\Models\Todo::where('user_id', $u->id)->whereNull('done_at')->count() : null],
     ],
     'Réseau' => [
       ['Artisans', 'leadeo.artisans.index', 'briefcase', null],

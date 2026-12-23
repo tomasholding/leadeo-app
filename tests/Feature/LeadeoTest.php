@@ -301,6 +301,33 @@ class LeadeoTest extends TestCase
         }
     }
 
+    public function test_to_do_list_personnelle(): void
+    {
+        $this->actingAs($this->admin)->get(route('leadeo.todo.index'))->assertOk()->assertSee('Écrire une tâche');
+        $this->post(route('leadeo.todo.lists.store'), ['name' => 'Communication'])->assertRedirect();
+        $list = \App\Models\TodoList::where('name', 'Communication')->firstOrFail();
+        $this->post(route('leadeo.todo.store'), ['text' => 'Poster sur LinkedIn', 'todo_list_id' => $list->id])->assertRedirect();
+        $this->post(route('leadeo.todo.store'), ['text' => 'Imprimer les prospectus', 'due_date' => '2027-01-05']);
+        $todo = \App\Models\Todo::where('text', 'Poster sur LinkedIn')->firstOrFail();
+        $this->assertSame($list->id, $todo->todo_list_id);
+
+        $this->put(route('leadeo.todo.update', $todo), ['text' => 'Poster 2 posts LinkedIn', 'todo_list_id' => $list->id]);
+        $this->post(route('leadeo.todo.toggle', $todo));
+        $this->assertNotNull($todo->fresh()->done_at);
+        $this->get(route('leadeo.todo.index', ['liste' => $list->id]))->assertSee('Poster 2 posts LinkedIn')->assertDontSee('Imprimer les prospectus');
+        $this->post(route('leadeo.todo.clear'));
+        $this->assertNull($todo->fresh());
+
+        // Personnelle : le commercial ne voit ni ne modifie les tâches de l'administrateur.
+        $other = \App\Models\Todo::where('text', 'Imprimer les prospectus')->firstOrFail();
+        $this->actingAs($this->commercial)->get(route('leadeo.todo.index'))->assertOk()->assertDontSee('Imprimer les prospectus');
+        $this->post(route('leadeo.todo.toggle', $other))->assertNotFound();
+        $this->delete(route('leadeo.todo.lists.destroy', $list))->assertNotFound();
+        $this->post(route('leadeo.todo.store'), ['text' => 'Intrus', 'todo_list_id' => $list->id]);
+        $this->assertNull(\App\Models\Todo::where('text', 'Intrus')->first()->todo_list_id);
+        $this->actingAs($this->artisanUser)->get(route('leadeo.todo.index'))->assertForbidden();
+    }
+
     public function test_changer_l_email_et_le_mot_de_passe_d_un_artisan(): void
     {
         $this->actingAs($this->admin)->put(route('leadeo.artisans.access.update', [$this->hc, $this->artisanUser]), [
