@@ -79,8 +79,11 @@
       <span class="spacer"></span>
       @if ($isArtisan)
         <a class="btn btn-primary" href="{{ route('espace.chantiers.create') }}">@include('partials.icon', ['name' => 'plus', 's' => 16]) Ajouter un chantier</a>
-      @elseif ($u->isAdmin())
-        <a class="btn btn-primary" href="{{ route('leadeo.artisans.create') }}">@include('partials.icon', ['name' => 'plus', 's' => 16]) Nouvel espace artisan</a>
+      @else
+        @if ($u->isAdmin())
+          <a class="btn" href="{{ route('leadeo.artisans.create') }}">Nouvel espace artisan</a>
+        @endif
+        <a class="btn btn-primary" href="{{ route('leadeo.demandes.index', ['nouveau' => 1]) }}">@include('partials.icon', ['name' => 'plus', 's' => 16]) Nouveau client</a>
       @endif
     </header>
 

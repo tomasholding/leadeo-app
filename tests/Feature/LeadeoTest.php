@@ -78,6 +78,18 @@ class LeadeoTest extends TestCase
         $this->assertSame('Bonjour', $lead->description);
     }
 
+    public function test_un_client_peut_etre_saisi_sans_artisan(): void
+    {
+        $this->actingAs($this->admin)->get(route('leadeo.demandes.index', ['nouveau' => 1]))->assertOk()->assertSee('Nouveau client');
+        $this->actingAs($this->admin)->post(route('leadeo.demandes.store'), ['client_name' => 'Client Direct', 'source' => 'manuel'])->assertRedirect();
+        $lead = Lead::where('client_name', 'Client Direct')->firstOrFail();
+        $this->assertNull($lead->artisan_id);
+        $this->assertSame('a_verifier', $lead->status);
+        $this->actingAs($this->admin)->get(route('leadeo.demandes.index', ['id' => $lead->id]))->assertOk()->assertSee('Client Direct');
+        // Pas encore attribuée : les commerciaux la voient aussi, pour la traiter.
+        $this->actingAs($this->commercial)->get(route('leadeo.demandes.index'))->assertOk()->assertSee('Client Direct');
+    }
+
     public function test_une_demande_google_ads_est_reconnue(): void
     {
         $this->postJson('/demande/'.$this->hc->form_key, ['nom' => 'Ads Client', 'telephone' => '0611', 'gclid' => 'abc'])->assertCreated();

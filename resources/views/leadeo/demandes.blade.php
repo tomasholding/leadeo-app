@@ -6,8 +6,8 @@
     <h1>Demandes à <em>vérifier</em></h1>
     <p class="subtitle">Vous appelez, vous complétez, vous transmettez. L’artisan ne reçoit que des prospects vérifiés.</p>
   </div>
-  <details>
-    <summary class="btn btn-primary">@include('partials.icon', ['name' => 'plus', 's' => 16]) Saisir une demande</summary>
+  <details @if (request()->boolean('nouveau')) open @endif>
+    <summary class="btn btn-primary">@include('partials.icon', ['name' => 'plus', 's' => 16]) Nouveau client</summary>
     <form class="card" method="POST" action="{{ route('leadeo.demandes.store') }}" style="position:absolute;right:32px;z-index:25;width:min(640px,90vw);margin-top:8px">
       @csrf
       <div class="form-grid">
@@ -17,7 +17,7 @@
         <label class="f">Ville<input class="input" name="city"></label>
         <label class="f">Travaux<input class="input" name="project_type"></label>
         <label class="f">Budget<input class="input" name="budget"></label>
-        <label class="f">Artisan<select class="input" name="artisan_id"><option value="">À choisir plus tard</option>@foreach ($artisans as $a)<option value="{{ $a->id }}">{{ $a->name }}</option>@endforeach</select></label>
+        <label class="f">Artisan<select class="input" name="artisan_id"><option value="">À choisir après votre appel</option>@foreach ($artisans as $a)<option value="{{ $a->id }}">{{ $a->name }}</option>@endforeach</select></label>
         <label class="f">Provenance<select class="input" name="source"><option value="manuel">Saisie LEADEO</option><option value="partenaire">Partenaire</option><option value="ads">Google Ads (appel)</option><option value="site">Site</option></select></label>
         <label class="f full">Partenaire (si partenaire)<select class="input" name="partner_id"><option value="">—</option>@foreach ($partners as $p)<option value="{{ $p->id }}">{{ $p->name }}</option>@endforeach</select></label>
         <label class="f full">Description<textarea class="input" name="description"></textarea></label>
@@ -105,6 +105,9 @@
     @if (! $current->isTransmitted() && $current->status !== 'ecarte')
     <section class="card gold">
       <div class="card-head"><div><div class="eyebrow">Après votre appel</div><h2>Transmettre à <em>l’artisan</em></h2></div></div>
+      @if ($artisans->isEmpty())
+        <p class="muted">Aucun artisan pour l’instant. <a href="{{ route('leadeo.artisans.create') }}">Créez son espace</a>, puis revenez transmettre cette demande.</p>
+      @else
       <form method="POST" action="{{ route('leadeo.demandes.transmit', $current) }}">
         @csrf
         <div class="form-grid">
@@ -120,6 +123,7 @@
         <p class="small muted">Le taux exact vient du contrat de l’artisan. La transmission est datée dans le dossier.</p>
         <div class="actions"><button class="btn btn-primary" type="submit">@include('partials.icon', ['name' => 'arrow', 's' => 16]) Transmettre</button></div>
       </form>
+      @endif
       <div class="actions" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
         <form method="POST" action="{{ route('leadeo.demandes.callback', $current) }}">@csrf<button class="btn btn-sm" type="submit">@include('partials.icon', ['name' => 'clock', 's' => 14]) Pas de réponse · à rappeler</button></form>
         <form method="POST" action="{{ route('leadeo.demandes.discard', $current) }}" class="actions">@csrf
