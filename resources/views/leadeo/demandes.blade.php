@@ -6,26 +6,41 @@
     <h1>Demandes à <em>vérifier</em></h1>
     <p class="subtitle">Vous appelez, vous complétez, vous transmettez. L’artisan ne reçoit que des prospects vérifiés.</p>
   </div>
-  <details @if (request()->boolean('nouveau')) open @endif>
-    <summary class="btn btn-primary">@include('partials.icon', ['name' => 'plus', 's' => 16]) Nouveau client</summary>
-    <form class="card" method="POST" action="{{ route('leadeo.demandes.store') }}" style="position:absolute;right:32px;z-index:25;width:min(640px,90vw);margin-top:8px">
-      @csrf
-      <div class="form-grid">
-        <label class="f">Client<input class="input" name="client_name" required></label>
-        <label class="f">Téléphone<input class="input" name="client_phone"></label>
-        <label class="f">E-mail<input class="input" type="email" name="client_email"></label>
-        <label class="f">Ville<input class="input" name="city"></label>
-        <label class="f">Travaux<input class="input" name="project_type"></label>
-        <label class="f">Budget<input class="input" name="budget"></label>
-        <label class="f">Artisan<select class="input" name="artisan_id"><option value="">À choisir après votre appel</option>@foreach ($artisans as $a)<option value="{{ $a->id }}">{{ $a->name }}</option>@endforeach</select></label>
-        <label class="f">Provenance<select class="input" name="source"><option value="manuel">Saisie LEADEO</option><option value="partenaire">Partenaire</option><option value="ads">Google Ads (appel)</option><option value="site">Site</option></select></label>
-        <label class="f full">Partenaire (si partenaire)<select class="input" name="partner_id"><option value="">—</option>@foreach ($partners as $p)<option value="{{ $p->id }}">{{ $p->name }}</option>@endforeach</select></label>
-        <label class="f full">Description<textarea class="input" name="description"></textarea></label>
-      </div>
-      <div class="actions" style="margin-top:12px"><button class="btn btn-primary" type="submit">Ajouter à vérifier</button></div>
-    </form>
-  </details>
+  <button class="btn btn-primary" type="button" onclick="document.getElementById('nouveau-client').showModal()">@include('partials.icon', ['name' => 'plus', 's' => 16]) Nouveau client</button>
 </div>
+
+<dialog id="nouveau-client" class="modal" aria-labelledby="nouveau-client-titre" @if (request()->boolean('nouveau') || $errors->any()) data-open @endif>
+  <form method="POST" action="{{ route('leadeo.demandes.store') }}">
+    @csrf
+    <div class="modal-head">
+      <div><div class="eyebrow">Saisie LEADEO</div><h2 id="nouveau-client-titre">Nouveau <em>client</em></h2></div>
+      <button class="btn-close" type="button" aria-label="Fermer" onclick="this.closest('dialog').close()">×</button>
+    </div>
+    <div class="form-grid">
+      <label class="f">Client<input class="input" name="client_name" value="{{ old('client_name') }}" required autofocus></label>
+      <label class="f">Téléphone<input class="input" name="client_phone" value="{{ old('client_phone') }}"></label>
+      <label class="f">E-mail<input class="input" type="email" name="client_email" value="{{ old('client_email') }}"></label>
+      <label class="f">Ville<input class="input" name="city" value="{{ old('city') }}"></label>
+      <label class="f">Travaux<input class="input" name="project_type" value="{{ old('project_type') }}"></label>
+      <label class="f">Budget<input class="input" name="budget" value="{{ old('budget') }}"></label>
+      <label class="f">Artisan<select class="input" name="artisan_id"><option value="">À choisir après votre appel</option>@foreach ($artisans as $a)<option value="{{ $a->id }}" @selected(old('artisan_id') == $a->id)>{{ $a->name }}</option>@endforeach</select></label>
+      <label class="f">Provenance<select class="input" name="source"><option value="manuel">Saisie LEADEO</option><option value="partenaire" @selected(old('source') === 'partenaire')>Partenaire</option><option value="ads" @selected(old('source') === 'ads')>Google Ads (appel)</option><option value="site" @selected(old('source') === 'site')>Site</option></select></label>
+      <label class="f full">Partenaire (si partenaire)<select class="input" name="partner_id"><option value="">—</option>@foreach ($partners as $p)<option value="{{ $p->id }}" @selected(old('partner_id') == $p->id)>{{ $p->name }}</option>@endforeach</select></label>
+      <label class="f full">Description<textarea class="input" name="description" rows="3">{{ old('description') }}</textarea></label>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" type="button" onclick="this.closest('dialog').close()">Annuler</button>
+      <button class="btn btn-primary" type="submit">Ajouter à vérifier</button>
+    </div>
+  </form>
+</dialog>
+<script>
+  (function () {
+    var d = document.getElementById('nouveau-client');
+    if (d.hasAttribute('data-open')) d.showModal();
+    d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+  })();
+</script>
 
 <div class="sticky-band" style="background:var(--cream);padding:6px 0">
   <div class="filters">

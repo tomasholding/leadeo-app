@@ -195,3 +195,14 @@ textarea.input{min-height:90px;resize:vertical}
   .content{padding:18px 16px 40px}
   .sticky-band{top:62px}
 }
+
+/* Fenêtre centrée */
+.modal{border:0;padding:0;border-radius:24px;width:min(680px,calc(100vw - 32px));max-height:calc(100vh - 48px);background:#fff;color:inherit;box-shadow:0 30px 80px rgba(10,28,36,.35);overflow:auto}
+.modal::backdrop{background:rgba(10,28,36,.45);backdrop-filter:blur(2px)}
+.modal form{padding:26px 28px}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}
+.modal-head h2{margin:2px 0 0}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.btn-close{border:0;background:var(--paper);width:36px;height:36px;border-radius:50%;font-size:22px;line-height:1;cursor:pointer;color:inherit}
+.btn-close:hover{background:var(--line)}
+@media (max-width:640px){.modal form{padding:20px}.modal .form-grid{grid-template-columns:1fr}}
